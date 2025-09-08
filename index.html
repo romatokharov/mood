@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Новогоднее настроение 🎄</title>
+  <meta name="description" content="Милый новогодний сайт с анимацией снега, гирляндой, обратным отсчётом и поздравлениями." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: radial-gradient(1200px 800px at 75% -10%, #1e2746, #0b1024 60%, #070b17);
+      --card: rgba(255,255,255,.08);
+      --card-border: rgba(255,255,255,.15);
+      --text: #f7f7fb;
+      --muted: #c9d2ff;
+      --accent: #00e5ff;
+      --accent-2: #ff477e;
+      --gold: #ffd166;
+      --success: #7cf29c;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Rubik, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+      color:var(--text); background:var(--bg);
+      overflow-x:hidden;
+    }
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter: blur(8px);
+      background: linear-gradient(to bottom, rgba(7,11,23,.8), rgba(7,11,23,.2));
+      border-bottom:1px solid var(--card-border);
+    }
+    .container{max-width:1100px; margin:0 auto; padding:16px;}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px}
+    .brand .logo{width:36px; height:36px}
+    nav a{color:var(--muted); text-decoration:none; margin:0 10px; font-weight:600}
+    nav a:hover{color:var(--text)}
+    .btn{cursor:pointer; border:1px solid var(--card-border); background:var(--card); color:var(--text);
+      padding:10px 14px; border-radius:14px; font-weight:700; transition:.2s transform,.2s background}
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.12)}
+
+    .hero{position:relative; padding:56px 16px 32px}
+    .hero h1{font-size:clamp(28px, 5vw, 56px); line-height:1.05; margin:0 0 12px;}
+    .hero p{margin:0 0 22px; color:var(--muted)}
+    .cards{display:grid; grid-template-columns:repeat(12,1fr); gap:16px; margin-top:24px}
+    .card{grid-column:span 12; background:var(--card); border:1px solid var(--card-border); border-radius:20px; padding:18px}
+    @media(min-width:720px){ .card.sm-6{grid-column:span 6} .card.sm-4{grid-column:span 4} }
+
+    .countdown{display:flex; gap:12px; flex-wrap:wrap}
+    .timebox{min-width:88px; text-align:center; padding:14px; background:rgba(255,255,255,.06); border:1px solid var(--card-border); border-radius:16px}
+    .timebox .num{font-size:28px; font-weight:800}
+    .timebox .label{font-size:12px; opacity:.9}
+
+    
+    .garland{position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:min(1000px, 98%); height:120px; pointer-events:none}
+    .garland .wire{position:absolute; inset:0; border-top:3px dashed rgba(255,255,255,.15); border-radius:0 0 70% 70%/0 0 100% 100%}
+    .bulbs{position:absolute; inset:0; display:flex; justify-content:space-between; padding:0 24px; align-items:flex-start}
+    .bulb{width:16px; height:22px; margin-top:20px; background:var(--gold); border-radius:6px 6px 14px 14px; box-shadow:0 0 16px 4px rgba(255,209,102,.6);
+      animation: twinkle 1.8s infinite ease-in-out; opacity:.9}
+    .bulb:nth-child(3n){background:var(--accent); box-shadow:0 0 16px 4px rgba(0,229,255,.55)}
+    .bulb:nth-child(4n){background:var(--accent-2); box-shadow:0 0 16px 4px rgba(255,71,126,.55)}
+    .bulb:nth-child(5n){background:var(--success); box-shadow:0 0 16px 4px rgba(124,242,156,.55)}
+    .bulb:nth-child(odd){animation-delay:.6s}
+    @keyframes twinkle{0%,100%{opacity:.4; transform:translateY(0)} 50%{opacity:1; transform:translateY(2px)}}
+
+    
+    .gallery{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+    .gallery img{width:100%; height:180px; object-fit:cover; border-radius:14px; border:1px solid var(--card-border)}
+    @media(min-width:900px){ .gallery{grid-template-columns:repeat(4,1fr)} .gallery img{height:160px} }
+
+    
+    footer{opacity:.9; color:var(--muted); text-align:center; padding:24px}
+
+    
+    .controls{position:fixed; right:16px; bottom:16px; display:flex; gap:10px; z-index:20}
+
+    
+    canvas#snow, canvas#fireworks{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0}
+    canvas#fireworks{z-index:1}
+
+    .wish{display:flex; flex-direction:column; gap:10px}
+    .wish input, .wish textarea{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--card-border); background:rgba(255,255,255,.07); color:var(--text)}
+    .wish small{color:var(--muted)}
+    .wish-list{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .pill{background:rgba(255,255,255,.09); border:1px solid var(--card-border); border-radius:999px; padding:8px 12px; font-size:14px}
+
+    
+    .tree{display:flex; align-items:center; justify-content:center}
+    .tree svg{max-width:220px; width:100%; filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+
+    .muted{color:var(--muted)}
+    .sep{height:1px; background:var(--card-border); margin:14px 0}
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <canvas id="fireworks"></canvas>
+
+  <header>
+    <div class="container row">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#133" stroke="#3cf" stroke-width="3"/>
+          <path d="M20 38c6-10 18-10 24 0" stroke="#ffda6b" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="24" cy="26" r="3" fill="#fff"/>
+          <circle cx="40" cy="26" r="3" fill="#fff"/>
+          <path d="M12 14l8 4-6 6-2-10z" fill="#ff477e"/>
+        </svg>
+        <span>Новогоднее настроение</span>
+      </div>
+      <nav>
+        <a href="#count">Отсчёт</a>
+        <a href="#wish">Желания</a>
+        <a href="#gallery">Галерея</a>
+      </nav>
+      <button class="btn" id="toggleSnow">⛄ Снег: Вкл</button>
+    </div>
+  </header>
+
+  <main class="hero container">
+    <div class="garland" aria-hidden="true">
+      <div class="wire"></div>
+      <div class="bulbs">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      </div>
+    </div>
+
+    <h1>С Новым годом! ✨</h1>
+    <p>Пора загадывать желания, пить какао и верить в чудеса. Этот сайт поможет поймать праздничный вайб: падающий снег, огоньки, ёлочка, и точный обратный отсчёт до полуночи.</p>
+
+    <section id="count" class="cards">
+      <div class="card sm-6">
+        <h2 style="margin:6px 0 10px">Обратный отсчёт до 1 января 2026</h2>
+        <div class="countdown" id="countdown" aria-live="polite"></div>
+        <div class="muted" id="now"></div>
+        <div class="sep"></div>
+        <div>Когда часы пробьют полночь — запустятся фейерверки! 🎆</div>
+      </div>
+      <div class="card sm-6 tree">
+        
+        <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ёлка">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#2ee"/>
+              <stop offset="100%" stop-color="#0a7"/>
+            </linearGradient>
+          </defs>
+          <rect x="86" y="210" width="28" height="36" rx="4" fill="#8b5a2b"/>
+          <polygon points="100,18 66,74 134,74" fill="url(#g1)"/>
+          <polygon points="100,50 50,120 150,120" fill="url(#g1)"/>
+          <polygon points="100,90 36,170 164,170" fill="url(#g1)"/>
+          <circle cx="100" cy="28" r="7" fill="#ffd166"/>
+          <g fill="#ff477e">
+            <circle cx="78" cy="86" r="5"/>
+            <circle cx="120" cy="110" r="5"/>
+            <circle cx="62" cy="148" r="5"/>
+            <circle cx="140" cy="150" r="5"/>
+          </g>
+          <g fill="#00e5ff">
+            <circle cx="104" cy="68" r="4"/>
+            <circle cx="88" cy="120" r="4"/>
+            <circle cx="120" cy="152" r="4"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card sm-6" id="wish">
+        <h2 style="margin:6px 0 10px">Загадай желание</h2>
+        <form class="wish" id="wishForm">
+          <input type="text" id="who" placeholder="Кому посвящено (маме, другу, себе)" />
+          <textarea id="text" rows="3" placeholder="Моё новогоднее желание..."></textarea>
+          <div>
+            <button class="btn" type="submit">✨ Сохранить</button>
+            <button class="btn" type="button" id="clearWishes">Очистить</button>
+          </div>
+          <small>Желания сохраняются только у тебя в браузере (localStorage).</small>
+        </form>
+        <div class="wish-list" id="wishList"></div>
+      </div>
+
+      <div class="card sm-6" id="gallery">
+        <h2 style="margin:6px 0 10px">Мини‑галерея</h2>
+        <div class="gallery">
+          <img src="https://35photo.pro/photos_main/1083/5418777.jpg" alt="Зимний лес"/>
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7nEEGlhz9Qxne2EvlMxtzRqLS8m7uvc-tqw&s" alt="Какао и маршмеллоу"/>
+          <img src="https://dekorin.me/wp-content/uploads/2017/12/39-novogodnyaya-girlyanda.jpg" alt="Ёлочные огни"/>
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCI30H5bHoYy55Th47JgzZtx7I1KICQcym6w&s" alt="Подарки"/>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button class="btn" id="share">📩 Поделиться ссылкой</button>
+    <button class="btn" id="launchFireworks">🎆 Фейерверк</button>
+  </div>
+
+  <footer>
+    Сделано с теплом • Пусть 2026 принесёт радость и победы ✨
+  </footer>
+
+  <script>
+  // === resize ===
+  const snowCanvas = document.getElementById('snow');
+  const fwCanvas = document.getElementById('fireworks');
+  const sctx = snowCanvas.getContext('2d');
+  const fctx = fwCanvas.getContext('2d');
+  function resize(){
+    snowCanvas.width = innerWidth;
+    snowCanvas.height = innerHeight;
+    fwCanvas.width = innerWidth;
+    fwCanvas.height = innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // === SNOW ===
+  let snowOn = true;
+  let flakes = [];
+  for(let i=0;i<150;i++){
+    flakes.push({
+      x: Math.random()*snowCanvas.width,
+      y: Math.random()*snowCanvas.height,
+      r: 1+Math.random()*3,
+      s: 0.5+Math.random()*1.5,
+      w: Math.random()*1.5
+    });
+  }
+
+  function drawSnow(){
+    sctx.clearRect(0,0,snowCanvas.width,snowCanvas.height);
+    if(snowOn){
+      sctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for(const f of flakes){
+        sctx.beginPath();
+        sctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+        sctx.fill();
+        f.y += f.s;
+        f.x += Math.sin(f.y*0.01)*f.w;
+        if(f.y > snowCanvas.height) {
+          f.y = -5; f.x = Math.random()*snowCanvas.width;
+        }
+      }
+    }
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  document.getElementById('toggleSnow').addEventListener('click', (e)=>{
+    snowOn = !snowOn;
+    e.currentTarget.textContent = snowOn ? '⛄ Снег: Вкл' : '⛄ Снег: Выкл';
+  });
+
+  // === FIREWORKS ===
+  let particles = [];
+  function fire(x, y, count=80){
+    for(let i=0;i<count;i++){
+      const angle = Math.random()*Math.PI*2;
+      const speed = 2+Math.random()*4;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle)*speed,
+        vy: Math.sin(angle)*speed,
+        life: 80+Math.random()*40,
+        alpha: 1
+      });
+    }
+  }
+
+  function updateFireworks(){
+    // вместо заливки чёрным — просто прозрачный очист
+    fctx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      p.life -= 1;
+      p.alpha = p.life/100;
+      fctx.globalAlpha = Math.max(p.alpha,0);
+      fctx.fillStyle = 'yellow';
+      fctx.beginPath();
+      fctx.arc(p.x,p.y,2,0,Math.PI*2);
+      fctx.fill();
+      if(p.life<=0) particles.splice(i,1);
+    }
+    fctx.globalAlpha = 1;
+    if(particles.length>0) requestAnimationFrame(updateFireworks);
+  }
+
+  function startFireworks(){
+    fire(Math.random()*fwCanvas.width, Math.random()*fwCanvas.height*0.6);
+    requestAnimationFrame(updateFireworks);
+  }
+
+  document.getElementById('launchFireworks').addEventListener('click', startFireworks);
+
+  // === COUNTDOWN ===
+  function updateCountdown(){
+    const target = new Date("Jan 1, 2026 00:00:00").getTime();
+    const now = new Date().getTime();
+    const diff = target - now;
+
+    if(diff <= 0){
+      document.getElementById("countdown").innerText = "С Новым Годом! 🎉";
+      return;
+    }
+
+    const days = Math.floor(diff/(1000*60*60*24));
+    const hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    const minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+    const seconds = Math.floor((diff%(1000*60))/1000);
+
+    document.getElementById("countdown").innerText =
+      `${days}д ${hours}ч ${minutes}м ${seconds}с`;
+  }
+  setInterval(updateCountdown,1000);
+  updateCountdown();
+</script>
+
+
+
+</body>
+</html>
